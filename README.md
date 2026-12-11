@@ -11,7 +11,7 @@ The focus of this project is the generation of ISs and the validation of reflect
 The project acts as a framework for the development of a complete artificial reverberator, implementing a system for the real-time auralization of the first few hundred reflection paths by encoding sound signals in Ambisonics format or by panning them withr espect to the listener.
 Finally, this project offers a unique view of the scene that highlights the reflective properties of the surfaces used by the simulation, as well as an accurate visualization of the computed reflection paths and their frequency composition and intensity as they travel in the reverberant environment.
 
-For the full process and algorithms implemented in this simulation, refer to the [official documentation](/ISReverbDocumentation.pdf) inside this folder.
+For the full process and algorithms implemented in this simulation, refer to the [official documentation](/Documentation.pdf) inside this folder.
 This plugin is a full porting of a [previous Unity project](https://github.com/BoardCogs/ISReverb), adding multithreading, visualization, auralization and original optimizations.
 
 ## Getting Started
@@ -44,7 +44,7 @@ To the bottom of the log, a full report is written every time the algorithm fini
 
 ## User manual
 
-A complete user manual is provided in the [official documentation](/ISReverbDocumentation.pdf), in Appendix B. It should be consulted to better understand how to model a scene and test the plugin in any kind of environment.
+A complete user manual is provided in the [official documentation](/Documentation.pdf), in Appendix B. It should be consulted to better understand how to model a scene and test the plugin in any kind of environment.
 
 ## Authors
 
