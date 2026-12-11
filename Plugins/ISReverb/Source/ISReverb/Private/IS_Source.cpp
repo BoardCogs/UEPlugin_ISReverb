@@ -520,11 +520,26 @@ void AIS_Source::GenerateRPMT(FVector3f listenerPos)
 			currentIndex = node->Index;
 			from = listenerPos;
 
+			//AIS_ReflectorSurface* prevSurface = nullptr;
+
 			// Iterating all checks going up the IS tree
 			while (currentIndex != -1)
 			{
+				/*
+				if (currentNode != nullptr)
+					prevSurface = currentNode->Surface;
+				*/
+				
 				currentNode = nodes[currentIndex];
 				to = currentNode->Position;
+
+				/*
+				if (prevSurface != nullptr && prevSurface->Normal().Dot(to - from) < 0)
+				{
+					node->HasPath = false;
+					break;
+				}
+				*/
 
 				//GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Red, TEXT("Doing the line trace thing"));
 
@@ -563,6 +578,16 @@ void AIS_Source::GenerateRPMT(FVector3f listenerPos)
 			if (node->HasPath)
 			{
 				to = FVector3f( GetTransform().TransformPosition(FVector3d(0,0,0)) );
+
+				/*
+				if (currentNode != nullptr)
+					prevSurface = currentNode->Surface;
+				
+				if (prevSurface != nullptr && prevSurface->Normal().Dot(to - from) < 0)
+				{
+					node->HasPath = false;
+				}
+				*/
 				
 				if ( !GetWorld()->LineTraceSingleByChannel(hit, FVector(from + (to - from).GetSafeNormal() * 0.01f), FVector(to), TraceChannel, traceParams) )
 				{
@@ -848,7 +873,7 @@ void AIS_Source::PlaySound()
 		// Getting the front sound ray buffer
 		IS_SoundRayArray* SoundRaysFrontBuffer = GetFrontSoundRayBuffer();
 		
-		// Spawning the first sound reflections individually
+		// Spawning sound reflections with accurate spatialization
 		int i = 0;
 		
 		for (IS_SoundRay ray : SoundRaysFrontBuffer->SoundRays)
@@ -889,7 +914,7 @@ void AIS_Source::PlaySound()
 			i++;
 		}
 
-		// Spawning sound reflections in clusters
+		// Spawning sound reflections with approximate spatialization
 		FVector3f listenerRight = FVector3f (GetListener()->GetActorRightVector() );
 		listenerRight = FVector3f(listenerRight.X, listenerRight.Y, 0.0).GetSafeNormal();
 
@@ -976,6 +1001,13 @@ void AIS_Source::PlaySound()
 				ReverbAudio->SetFloatArrayParameter(TEXT("Reflection2000"), ref2000);
 				ReverbAudio->SetFloatArrayParameter(TEXT("Reflection4000"), ref4000);
 			}
+		}
+
+		// Printing the computed RIR's length
+		if (SoundRaysFrontBuffer->SoundRays.Num() - 1 >= 0)
+		{
+			FVector3f listenerToIS = SoundRaysFrontBuffer->SoundRays[SoundRaysFrontBuffer->SoundRays.Num() - 1].ISPosition - ListenerPosition;
+			UE_LOG(LogTemp, Display, TEXT("RIR length: %f ms"), listenerToIS.Length() / (343 * 100) * 1000 );
 		}
 		
 	}
